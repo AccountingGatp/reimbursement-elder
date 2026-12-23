@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>340B Reimbursement | Eldersburg &amp; Mid Atlantic</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #18324b;
+      --blue: #2463a6;
+      --blue-light: #eaf2fb;
+      --ink: #1d2b38;
+      --muted: #647486;
+      --line: #dce4ec;
+      --surface: #fff;
+      --background: #f4f7fa;
+      --green: #23734b;
+      --green-light: #e9f5ee;
+      --red: #a43333;
+      --red-light: #fff0ef;
+      --amber: #805800;
+      --amber-light: #fff6dd;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--background);
+      font: 15px/1.55 "Segoe UI", Arial, sans-serif;
+    }
+
+    .app { display: flex; width: 100%; min-height: 100vh; }
+    aside {
+      width: 248px;
+      flex: 0 0 248px;
+      padding: 26px 16px;
+      color: #fff;
+      background: var(--navy);
+    }
+    .brand { margin: 0 0 28px 8px; font-size: 15px; font-weight: 700; }
+    .menu-item {
+      display: block;
+      padding: 11px 12px;
+      border-radius: 7px;
+      color: #fff;
+      background: #294963;
+      font-weight: 600;
+    }
+    main { flex: 1 1 auto; width: auto; min-width: 0; padding: 38px clamp(24px, 3vw, 56px) 64px; }
+    h1 { margin: 0 0 6px; color: var(--navy); font-size: 27px; letter-spacing: -.3px; }
+    h2 { margin: 0; color: var(--navy); font-size: 17px; }
+    p { margin: 7px 0 0; }
+    .subtitle { max-width: 1050px; color: var(--muted); }
+    .panel {
+      margin-top: 23px;
+      padding: clamp(20px, 2vw, 30px);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      box-shadow: 0 2px 6px rgba(24, 50, 75, .035);
+    }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .hint { color: var(--muted); font-size: 12px; }
+    .upload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; margin-top: 20px; }
+    .upload {
+      display: block;
+      min-height: 124px;
+      padding: 18px;
+      border: 1px dashed #aebdcb;
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+    .upload strong { display: block; color: var(--navy); font-size: 14px; }
+    .upload .required { color: var(--red); }
+    .upload input { width: 100%; margin-top: 15px; color: var(--muted); font-size: 13px; }
+    .upload small { display: block; margin-top: 7px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+    button, .download-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 39px;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--blue);
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    button.secondary, .download-link.secondary { color: var(--navy); background: var(--blue-light); }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    .status { min-height: 20px; color: var(--muted); font-size: 13px; }
+    .validation-errors { display: none; margin-top: 15px; padding: 12px 14px; border-radius: 7px; color: var(--red); background: var(--red-light); }
+    .validation-errors ul { margin: 0; padding-left: 19px; }
+    .validation-errors li + li { margin-top: 4px; }
+    .approval {
+      display: none;
+      margin-top: 15px;
+      padding: 12px 14px;
+      border: 1px solid #e6ca82;
+      border-radius: 7px;
+      color: #644700;
+      background: var(--amber-light);
+    }
+    .approval label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+    .approval input { margin-top: 4px; }
+    .result { display: none; }
+    .banner {
+      margin-top: 15px;
+      padding: 12px 14px;
+      border-radius: 7px;
+      background: var(--green-light);
+      color: var(--green);
+    }
+    .banner.warn { color: var(--amber); background: var(--amber-light); }
+    .banner.error { color: var(--red); background: var(--red-light); }
+    .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .metric-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-value { margin-top: 3px; color: var(--navy); font-size: 20px; font-weight: 700; }
+    .table-section { margin-top: 22px; }
+    .table-section h3 { margin: 0; color: var(--navy); font-size: 15px; }
+    .table-section .hint { margin: 4px 0 10px; }
+    .table-wrap { width: 100%; max-width: 100%; overflow: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+    .data-table { width: 100%; min-width: 960px; border-collapse: collapse; table-layout: auto; font-size: 13px; }
+    .data-table th, .data-table td { padding: 11px 13px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: left; }
+    .data-table th { color: var(--navy); background: #edf2f7; font-weight: 700; }
+    .data-table tbody tr:last-child td { border-bottom: 0; }
+    .data-table td.numeric, .data-table th.numeric { text-align: right; font-variant-numeric: tabular-nums; }
+    .data-table tfoot td { border-top: 1px solid #b9c8d6; background: #f7f9fb; font-weight: 700; }
+    .table-empty { padding: 13px; color: var(--muted); font-size: 13px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; margin-top: 22px; }
+    .summary-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 8px; }
+    .summary-card h3 { margin: 0 0 10px; color: var(--navy); font-size: 14px; }
+    .summary-card ul { margin: 0; padding-left: 19px; }
+    .summary-card li + li { margin-top: 5px; }
+    .downloads { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .downloads .download-link { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+    .empty { color: var(--muted); }
+    .footnote { margin-top: 18px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) {
+      .app { display: block; }
+      aside { width: 100%; padding: 15px 18px; }
+      .brand { margin: 0 0 10px; }
+      main { width: 100%; padding: 26px 18px 42px; }
+      .upload-grid, .summary-grid { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 761px) and (max-width: 1100px) {
+      aside { width: 210px; flex-basis: 210px; }
+      main { padding-left: 24px; padding-right: 24px; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside aria-label="Sidebar">
+      <div class="brand">Eldersburg &amp; Mid Atlantic</div>
+      <nav aria-label="Main menu"><span class="menu-item" aria-current="page">340B Reimbursement</span></nav>
+    </aside>
+    <main>
+      <h1>340B Reimbursement</h1>
+      <p class="subtitle">Upload the current QBO transaction reports to validate the 74% calculation, compare booked documents, and prepare the import and modification workbook. The report contents—not their filenames—are validated.</p>
+
+      <section class="panel" aria-labelledby="upload-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="upload-title">Input reports</h2>
+            <p class="hint">Select the current January-to-month-end accrual reports. R1 and R2 are required; R3 and R4 are recommended.</p>
+          </div>
+        </div>
+        <div class="upload-grid">
+          <label class="upload">
+            <strong>R1 · Eldersburg 340B revenue <span class="required">Required</span></strong>
+            <input id="r1" type="file" accept=".xlsx">
+            <small>70001, 70002 and 70003 with Item class.</small>
+          </label>
+          <label class="upload">
+            <strong>R2 · Eldersburg booked reimbursement bills <span class="required">Required</span></strong>
+            <input id="r2" type="file" accept=".xlsx">
+            <small>40002 booked bills, Num and Debit.</small>
+          </label>
+          <label class="upload">
+            <strong>R3 · Serenity booked 340B invoices <span class="hint">Optional</span></strong>
+            <input id="r3" type="file" accept=".xlsx">
+            <small>If omitted, invoices are assumed to equal bills.</small>
+          </label>
+          <label class="upload">
+            <strong>R4 · Nexus booked 340B invoices <span class="hint">Optional</span></strong>
+            <input id="r4" type="file" accept=".xlsx">
+            <small>If omitted, invoices are assumed to equal bills.</small>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="validate" type="button">Validate reports</button>
+          <span id="status" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <div id="validation-errors" class="validation-errors" role="alert"><ul></ul></div>
+        <div id="approval" class="approval">
+          <label><input id="approve-nonpositive" type="checkbox">
+            <span>Reviewed the zero or negative net 340B months listed below and authorize creating their documents as directed by the SOP.</span>
+          </label>
+        </div>
+      </section>
+
+      <section id="result" class="panel result" aria-labelledby="result-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="result-title">Run summary</h2>
+            <p id="run-period" class="hint"></p>
+          </div>
+          <a id="download-main" class="download-link" href="#" download>Download workbook</a>
+        </div>
+        <div id="summary-banner" class="banner"></div>
+        <div id="dashboard-metrics" class="metric-grid" aria-label="Run metrics"></div>
+        <section class="table-section" aria-labelledby="monthly-table-title">
+          <h3 id="monthly-table-title">Monthly calculation detail</h3>
+          <p class="hint">Per clinic and month: 70001 + 70002 + 70003 = net 340B; reimbursement is rounded half-up after multiplying by 74%.</p>
+          <div id="monthly-table" class="table-wrap"></div>
+        </section>
+        <section class="table-section" aria-labelledby="control-table-title">
+          <h3 id="control-table-title">Control checks</h3>
+          <div id="control-table" class="table-wrap"></div>
+          <h3 style="margin-top:16px">Workbook sheet summary</h3>
+          <div id="sheet-summary-table" class="table-wrap"></div>
+        </section>
+        <section class="table-section" aria-labelledby="imports-table-title">
+          <h3 id="imports-table-title">Import preview — all unbooked months</h3>
+          <div id="imports-table" class="table-wrap"></div>
+        </section>
+        <section class="table-section" aria-labelledby="changes-table-title">
+          <h3 id="changes-table-title">Changes and modifications</h3>
+          <div id="changes-table" class="table-wrap"></div>
+          <h3 style="margin-top:16px">Documents to edit</h3>
+          <div id="modifications-table" class="table-wrap"></div>
+        </section>
+        <section class="table-section" aria-labelledby="rounding-table-title">
+          <h3 id="rounding-table-title">Rounding, not adjusted</h3>
+          <div id="rounding-table" class="table-wrap"></div>
+        </section>
+        <section class="table-section" aria-labelledby="flags-table-title">
+          <h3 id="flags-table-title">Flags and assumptions</h3>
+          <div id="flags-table" class="table-wrap"></div>
+        </section>
+        <div class="summary-grid">
+          <div class="summary-card"><h3>Current-month imports</h3><ul id="imports-summary"></ul></div>
+          <div class="summary-card"><h3>Modifications</h3><ul id="modifies-summary"></ul></div>
+          <div class="summary-card"><h3>Rounding, not adjusted</h3><ul id="rounding-summary"></ul></div>
+          <div class="summary-card"><h3>Flags and assumptions</h3><ul id="flags-summary"></ul></div>
+        </div>
+        <div class="summary-card" style="margin-top:18px">
+          <h3>Standalone import files</h3>
+          <div id="download-imports" class="downloads"></div>
+        </div>
+        <p class="footnote">Edit only the reimbursement line on existing documents. On each QuickBooks import screen, choose MM/DD/YYYY. Confirm both Control checks are OK and resolve all flags before using the output. The ExcelJS library is loaded from jsDelivr; internet access is needed to open the app.</p>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const files = { r1: $("r1"), r2: $("r2"), r3: $("r3"), r4: $("r4") };
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const qboBlue = "FF0563C1";
+      let prepared = null;
+      let resultWorkbook = null;
+      let resultData = null;
+      let downloadUrls = [];
+
+      function moneyText(cents) {
+        const negative = cents < 0n;
+        const amount = (negative ? -cents : cents).toString().padStart(3, "0");
+        const whole = amount.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return (negative ? "-" : "") + whole + "." + amount.slice(-2);
+      }
+
+      function toCents(value) {
+        if (value === null || value === undefined || value === "") return 0n;
+        let text = String(value).trim().replace(/[$,\s]/g, "");
+        if (/^\(.*\)$/.test(text)) text = "-" + text.slice(1, -1);
+        const match = text.match(/^([+-]?)(\d*)(?:\.(\d*))?$/);
+        if (!match || (!match[2] && !match[3])) throw new Error("Unrecognized amount: " + String(value));
+        const sign = match[1] === "-" ? -1n : 1n;
+        const whole = BigInt(match[2] || "0");
+        const fraction = (match[3] || "").padEnd(3, "0");
+        let cents = whole * 100n + BigInt(fraction.slice(0, 2) || "0");
+        if (fraction.length > 2 && fraction[2] >= "5") cents += 1n;
+        return cents * sign;
+      }
+
+      function centsNumber(cents) { return Number(cents) / 100; }
+      function round74(cents) {
+        const negative = cents < 0n;
+        const absolute = negative ? -cents : cents;
+        const rounded = (absolute * 74n + 50n) / 100n;
+        return negative ? -rounded : rounded;
+      }
+      function cellValue(cell) {
+        const value = cell && cell.value;
+        if (value === null || value === undefined) return "";
+        if (value instanceof Date) return value;
+        if (typeof value === "object") {
+          if (Array.isArray(value.richText)) return value.richText.map((part) => part.text || "").join("");
+          if (value.text) return value.text;
+          if (Object.prototype.hasOwnProperty.call(value, "result")) return value.result;
+          if (value.hyperlink) return value.text || value.hyperlink;
+        }
+        return value;
+      }
+      function cellText(cell) {
+        const value = cellValue(cell);
+        if (value instanceof Date) return value.toLocaleDateString("en-US");
+        return String(value === null || value === undefined ? "" : value).trim();
+      }
+      function rowValues(row) {
+        const sourceValues = row.values || [];
+        const maxColumn = Math.max(sourceValues.length - 1, row.cellCount || 0);
+        const values = [];
+        for (let column = 1; column <= maxColumn; column++) values.push(cellText(row.getCell(column)));
+        return values;
+      }
+      function normalize(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+      function getHeaderColumn(headers, candidates) {
+        for (const candidate of candidates) {
+          const index = headers.findIndex((header) => normalize(header) === normalize(candidate));
+          if (index >= 0) return index + 1;
+        }
+        return 0;
+      }
+      function findHeader(sheet, requiredGroups) {
+        const max = Math.min(sheet.rowCount, 25);
+        for (let rowNumber = 1; rowNumber <= max; rowNumber++) {
+          const headers = rowValues(sheet.getRow(rowNumber));
+          if (requiredGroups.every((group) => group.some((name) => getHeaderColumn(headers, [name]) > 0))) {
+            return { rowNumber, headers };
+          }
+        }
+        return null;
+      }
+      function dateFromValue(value) {
+        if (value instanceof Date && !isNaN(value.getTime())) {
+          return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+        }
+        const text = String(value || "").trim();
+        let match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (match) return new Date(Number(match[3]), Number(match[1]) - 1, Number(match[2]));
+        match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+        return null;
+      }
+      function dateString(date) {
+        return String(date.getMonth() + 1).padStart(2, "0") + "/" +
+          String(date.getDate()).padStart(2, "0") + "/" + date.getFullYear();
+      }
+      function monthKey(date) { return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0"); }
+      function monthLabel(date) { return monthNames[date.getMonth()] + " " + date.getFullYear(); }
+      function monthEnd(year, monthIndex) { return new Date(year, monthIndex + 1, 0); }
+      function periodFromRow3(sheet) {
+        const monthPattern = "(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
+        const monthIndex = (name) => {
+          const prefix = name.toLowerCase().slice(0, 3);
+          return monthNames.findIndex((month) => month.toLowerCase() === prefix);
+        };
+        for (let rowNumber = 1; rowNumber <= Math.min(sheet.rowCount, 5); rowNumber++) {
+          const text = rowValues(sheet.getRow(rowNumber)).join(" ").replace(/\s+/g, " ").trim();
+          let match = text.match(new RegExp("\\b" + monthPattern + "\\s*[-–]\\s*" + monthPattern + ",?\\s+(\\d{4})\\b", "i"));
+          if (match) {
+            const startMonth = monthIndex(match[1]);
+            const endMonth = monthIndex(match[2]);
+            const year = Number(match[3]);
+            if (startMonth >= 0 && endMonth >= startMonth) {
+              return { text, rowNumber, start: new Date(year, startMonth, 1), end: monthEnd(year, endMonth) };
+            }
+          }
+
+          const numeric = [];
+          const numericPattern = /\b\d{1,2}\/\d{1,2}\/\d{4}\b/g;
+          while ((match = numericPattern.exec(text))) {
+            const parsed = dateFromValue(match[0]);
+            if (parsed) numeric.push(parsed);
+          }
+          if (numeric.length > 1) return { text, rowNumber, start: numeric[0], end: numeric[numeric.length - 1] };
+
+          const named = new RegExp("\\b" + monthPattern + "\\s+\\d{1,2},?\\s+\\d{4}\\b", "gi");
+          const dates = [];
+          while ((match = named.exec(text))) {
+            const parsed = new Date(match[0].replace(/([A-Za-z]+)\\s+(\\d)/, "$1 $2"));
+            if (!isNaN(parsed.getTime())) dates.push(new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()));
+          }
+          if (dates.length > 1) return { text, rowNumber, start: dates[0], end: dates[dates.length - 1] };
+        }
+        return { text: "", rowNumber: null, start: null, end: null };
+      }
+      function moneyFromRow(row, columns, mode) {
+        const read = (column) => column ? toCents(cellValue(row.getCell(column))) : 0n;
+        if (mode === "debit") return read(columns.debit);
+        if (mode === "credit-or-amount") {
+          const credit = read(columns.credit);
+          const amount = read(columns.amount);
+          return credit !== 0n ? credit : (columns.amount ? amount : credit);
+        }
+        if (columns.credit || columns.debit) return read(columns.credit) - read(columns.debit);
+        return read(columns.amount);
+      }
+      function accountCode(text, pattern) {
+        const found = String(text || "").match(pattern);
+        return found ? found[found.length - 1] : "";
+      }
+      function allWorkbookText(workbook) {
+        const values = [];
+        workbook.eachSheet((sheet) => {
+          sheet.eachRow({ includeEmpty: false }, (row) => row.eachCell({ includeEmpty: false }, (cell) => {
+            const text = cellText(cell);
+            if (text) values.push(text);
+          }));
+        });
+        return values.join(" ").toLowerCase();
+      }
+      function firstRowText(sheet) { return rowValues(sheet.getRow(1)).join(" "); }
+      function expectedCompany(text, type) {
+        const normalized = normalize(text);
+        if (type === "ELD") return normalized.indexOf("eldersburgarthritisllc") >= 0;
+        if (type === "SERENITY") return normalized.indexOf("serenityhealthcenter") >= 0 || normalized.indexOf("serenityhealthcentre") >= 0;
+        return normalized.indexOf("nexushealthcenter") >= 0;
+      }
+      function validateReportBase(workbook, key, company, periodRef, errors, flags) {
+        const sheet = workbook.worksheets[0];
+        if (!sheet) { errors.push(key + ": workbook has no worksheet."); return null; }
+        if (!expectedCompany(firstRowText(sheet), company)) {
+          errors.push(key + ": company in row 1 does not match the expected " + company + " report.");
+        }
+        const fullText = allWorkbookText(workbook);
+        if (fullText.indexOf("accrual basis") < 0) errors.push(key + ': "Accrual Basis" was not found in the report footer.');
+        const period = periodFromRow3(sheet);
+        if (!period.start || !period.end) errors.push(key + ": could not read the period range from row 3 (for example, January-November, 2026).");
+        else {
+          if (period.start.getDate() !== 1 || period.start.getMonth() !== 0 || period.start.getFullYear() !== period.end.getFullYear()) {
+            errors.push(key + ": report period must start January 1 of the ending year.");
+          }
+          const lastDay = monthEnd(period.end.getFullYear(), period.end.getMonth());
+          if (period.end.getDate() !== lastDay.getDate()) errors.push(key + ": report period must end on the last day of a month.");
+          if (periodRef && period.start && period.end &&
+              (monthKey(periodRef.start) !== monthKey(period.start) || monthKey(periodRef.end) !== monthKey(period.end) ||
+               periodRef.start.getDate() !== period.start.getDate() || periodRef.end.getDate() !== period.end.getDate())) {
+            errors.push(key + ": report period does not match R1.");
+          }
+        }
+        return { sheet, period };
+      }
+      async function loadWorkbook(file) {
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.load(await file.arrayBuffer());
+        return workbook;
+      }
+      function requiredColumn(columns, name, key, errors) {
+        if (!columns[name]) errors.push(key + ": required " + name + " column was not found in the header row.");
+      }
+      function extractColumns(headers, isRevenue, isInvoice) {
+        return {
+          date: getHeaderColumn(headers, ["Transaction date", "Date"]),
+          account: getHeaderColumn(headers, ["Account name", "Account", "Account full name"]),
+          itemClass: getHeaderColumn(headers, ["Item class"]),
+          num: getHeaderColumn(headers, ["Num", "Number", "Document number"]),
+          debit: getHeaderColumn(headers, ["Debit"]),
+          credit: getHeaderColumn(headers, ["Credit"]),
+          amount: getHeaderColumn(headers, ["Amount"])
+        };
+      }
+      function totalForCode(sheet, columns, code, mode) {
+        let found = false;
+        let sum = 0n;
+        for (let rowNumber = 1; rowNumber <= sheet.rowCount; rowNumber++) {
+          const row = sheet.getRow(rowNumber);
+          const line = rowValues(row).join(" ");
+          if (!/total\s+for/i.test(line)) continue;
+          const codes = line.match(/\b(?:700\d{2}|40002)\b/g) || [];
+          if (!codes.length || codes[codes.length - 1] !== code) continue;
+          found = true;
+          sum += moneyFromRow(row, columns, mode);
+        }
+        return found ? sum : null;
+      }
+      function parseRevenue(workbook, errors, flags) {
+        const base = validateReportBase(workbook, "R1", "ELD", null, errors, flags);
+        if (!base) return null;
+        const { sheet } = base;
+        const fullText = allWorkbookText(workbook);
+        if (fullText.indexOf("340b") < 0) errors.push("R1: 340B account section was not found.");
+        const header = findHeader(sheet, [["Transaction date"], ["Account name", "Account", "Account full name"], ["Item class"], ["Credit"], ["Debit"]]);
+        if (!header) { errors.push("R1: could not locate the transaction-date, account, Item class, Credit and Debit headers."); return null; }
+        const columns = extractColumns(header.headers, true, false);
+        const sums = { "70001": 0n, "70002": 0n, "70003": 0n };
+        const rowCounts = { "70001": 0, "70002": 0, "70003": 0 };
+        const monthly = new Map();
+        for (let rowNumber = header.rowNumber + 1; rowNumber <= sheet.rowCount; rowNumber++) {
+          const row = sheet.getRow(rowNumber);
+          const date = dateFromValue(cellValue(row.getCell(columns.date)));
+          if (!date) continue;
+          const code = accountCode(cellText(row.getCell(columns.account)), /\b700\d{2}\b/g);
+          if (!Object.prototype.hasOwnProperty.call(sums, code)) continue;
+          let cents;
+          try { cents = moneyFromRow(row, columns, "net"); }
+          catch (error) { errors.push("R1 row " + rowNumber + ": " + error.message); continue; }
+          sums[code] += cents;
+          rowCounts[code]++;
+          const rawClass = cellValue(row.getCell(columns.itemClass));
+          const clinic = rawClass === null || rawClass === undefined ? "" : String(rawClass);
+          if (clinic !== "Eldersburg" && clinic !== "Mid Atlantic") {
+            errors.push("R1 row " + rowNumber + ": Item class must be exactly Eldersburg or Mid Atlantic; found \"" + (clinic || "(blank)") + "\".");
+            continue;
+          }
+          const key = monthKey(date) + "|" + clinic + "|" + code;
+          monthly.set(key, (monthly.get(key) || 0n) + cents);
+        }
+        for (const code of ["70001", "70002", "70003"]) {
+          const expected = totalForCode(sheet, columns, code, "net");
+          if (expected === null) errors.push("R1: Total for " + code + " was not found; tie-out cannot be confirmed.");
+          else if (expected !== sums[code]) errors.push("R1: " + code + " tie-out failed (" + rowCounts[code] + " dated transaction rows parsed; " +
+            moneyText(sums[code]) + " parsed vs " + moneyText(expected) + " report total).");
+        }
+        return { base, sums, monthly };
+      }
+      function parseBills(workbook, period, errors, flags) {
+        const base = validateReportBase(workbook, "R2", "ELD", period, errors, flags);
+        if (!base) return null;
+        const fullText = allWorkbookText(workbook);
+        if (fullText.indexOf("40002") < 0) errors.push("R2: 40002 reimbursement account section was not found.");
+        const sheet = base.sheet;
+        const header = findHeader(sheet, [["Transaction date"], ["Account name", "Account", "Account full name"], ["Num", "Number", "Document number"], ["Debit"]]);
+        if (!header) { errors.push("R2: could not locate the transaction-date, account, Num and Debit headers."); return null; }
+        const columns = extractColumns(header.headers, false, false);
+        const totals = { debit: 0n };
+        const docs = new Map();
+        for (let rowNumber = header.rowNumber + 1; rowNumber <= sheet.rowCount; rowNumber++) {
+          const row = sheet.getRow(rowNumber);
+          const date = dateFromValue(cellValue(row.getCell(columns.date)));
+          if (!date) continue;
+          const account = cellText(row.getCell(columns.account));
+          if (!/\b40002\b/.test(account)) continue;
+          let debit;
+          try { debit = toCents(cellValue(row.getCell(columns.debit))); }
+          catch (error) { errors.push("R2 row " + rowNumber + ": " + error.message); continue; }
+          totals.debit += debit;
+          const num = cellText(row.getCell(columns.num));
+          if (!/^(ELD|MA)-\d{4}-\d{2}$/i.test(num) || /-MSO-/i.test(num)) continue;
+          if (docs.has(num)) { errors.push("R2: duplicate booked bill document number " + num + "."); continue; }
+          docs.set(num, { num, cents: debit, date, rowNumber });
+        }
+        const expected = totalForCode(sheet, columns, "40002", "debit");
+        if (expected === null) errors.push("R2: Total for 40002 was not found; booked-bill tie-out cannot be confirmed.");
+        else if (expected !== totals.debit) errors.push("R2: 40002 tie-out failed (parsed debits " + moneyText(totals.debit) + "; report total " + moneyText(expected) + ").");
+        return { base, docs, total: totals.debit };
+      }
+      function parseInvoices(workbook, reportKey, company, prefix, period, errors) {
+        const base = validateReportBase(workbook, reportKey, company, period, errors, []);
+        if (!base) return null;
+        const fullText = allWorkbookText(workbook);
+        if (fullText.indexOf("340b") < 0) errors.push(reportKey + ": 340B account section was not found.");
+        const sheet = base.sheet;
+        const header = findHeader(sheet, [["Transaction date"], ["Num", "Number", "Document number"], ["Credit", "Amount"]]);
+        if (!header) { errors.push(reportKey + ": could not locate transaction date, Num and Credit or Amount headers."); return null; }
+        const columns = extractColumns(header.headers, false, true);
+        const docs = new Map();
+        for (let rowNumber = header.rowNumber + 1; rowNumber <= sheet.rowCount; rowNumber++) {
+          const row = sheet.getRow(rowNumber);
+          const date = dateFromValue(cellValue(row.getCell(columns.date)));
+          if (!date) continue;
+          const num = cellText(row.getCell(columns.num));
+          if (!/^(ELD|MA)-\d{4}-\d{2}$/i.test(num) || /-MSO-/i.test(num)) continue;
+          if (!num.toUpperCase().startsWith(prefix + "-")) {
+            errors.push(reportKey + ": document " + num + " has the wrong clinic prefix.");
+            continue;
+          }
+          if (docs.has(num)) { errors.push(reportKey + ": duplicate booked invoice document number " + num + "."); continue; }
+          try {
+            docs.set(num, { num, cents: moneyFromRow(row, columns, "credit-or-amount"), date, rowNumber });
+          } catch (error) { errors.push(reportKey + " row " + rowNumber + ": " + error.message); }
+        }
+        return { base, docs };
+      }
+      function expectedRegression(year, currentMonth) {
+        if (year !== 2026) return [];
+        const rows = [
+          ["Eldersburg", 0, "265199.94", "196247.96"], ["Eldersburg", 7, "302796.39", "224069.33"],
+          ["Eldersburg", 9, "253874.29", "187866.97"], ["Eldersburg", 10, "248703.14", "184040.32"],
+          ["Mid Atlantic", 0, "12145.90", "8987.97"], ["Mid Atlantic", 7, "178775.38", "132293.78"],
+          ["Mid Atlantic", 9, "142555.18", "105490.83"], ["Mid Atlantic", 10, "122003.96", "90282.93"]
+        ];
+        return rows.filter((item) => item[1] <= currentMonth);
+      }
+      function makeMonthData(revenue, bills, invoices, period, errors, flags, assumptions) {
+        const year = period.end.getFullYear();
+        const currentMonth = period.end.getMonth();
+        const clinics = ["Eldersburg", "Mid Atlantic"];
+        const data = [];
+        const output = {
+          imports: { bills: [], serenity: [], nexus: [] },
+          billMods: [], serenityMods: [], nexusMods: [],
+          changes: [], rounding: [], flags, assumptions, monthly: data,
+          billChangeTotal: 0n, invoiceChangeTotal: 0n, changesTotal: 0n,
+          currentBillTotal: 0n, currentInvoiceTotal: 0n,
+          nonpositive: []
+        };
+        const allInvoiceDocs = new Map();
+        if (invoices.serenity) for (const [num, doc] of invoices.serenity.docs) allInvoiceDocs.set(num, { ...doc, clinic: "Eldersburg", source: "Serenity" });
+        if (invoices.nexus) for (const [num, doc] of invoices.nexus.docs) {
+          if (allInvoiceDocs.has(num)) errors.push("Duplicate invoice document number across R3 and R4: " + num + ".");
+          allInvoiceDocs.set(num, { ...doc, clinic: "Mid Atlantic", source: "Nexus" });
+        }
+
+        for (let monthIndex = 0; monthIndex <= currentMonth; monthIndex++) {
+          const endDate = monthEnd(year, monthIndex);
+          const mKey = monthKey(endDate);
+          for (const clinic of clinics) {
+            const prefix = clinic === "Eldersburg" ? "ELD" : "MA";
+            const docNo = prefix + "-" + year + "-" + String(monthIndex + 1).padStart(2, "0");
+            let parts = [];
+            for (const code of ["70001", "70002", "70003"]) {
+              parts.push(revenue.monthly.get(mKey + "|" + clinic + "|" + code) || 0n);
+            }
+            const net = parts.reduce((sum, value) => sum + value, 0n);
+            const revised = round74(net);
+            const bookedBill = bills.docs.get(docNo) || null;
+            const invoiceSource = clinic === "Eldersburg" ? invoices.serenity : invoices.nexus;
+            let bookedInvoice = invoiceSource ? invoiceSource.docs.get(docNo) || null : null;
+            if (!invoiceSource && bookedBill) {
+              bookedInvoice = { num: docNo, cents: bookedBill.cents, assumed: true };
+            }
+            if (net <= 0n) {
+              const label = clinic + " · " + monthLabel(endDate) + " · Net 340B " + moneyText(net);
+              output.nonpositive.push(label);
+            }
+            const row = { clinic, date: endDate, month: monthLabel(endDate), monthIndex, docNo, parts, net, revised, booked: bookedBill ? bookedBill.cents : null, change: null };
+            if (bookedBill) row.change = revised - bookedBill.cents;
+            data.push(row);
+
+            if (!bookedBill && !bookedInvoice) {
+              const bill = createDocumentRow(clinic, row, false);
+              const invoice = createInvoiceRow(clinic, row, false);
+              output.imports.bills.push(bill);
+              output.imports[clinic === "Eldersburg" ? "serenity" : "nexus"].push(invoice);
+            } else if (!bookedBill && bookedInvoice) {
+              flags.push(docNo + ": booked invoice exists without a booked bill; no duplicate documents were prepared.");
+            } else if (bookedBill && !bookedInvoice) {
+              flags.push(docNo + ": booked bill has no matching invoice" + (invoiceSource ? " in the supplied report." : "."));
+            } else if (bookedBill && bookedInvoice && bookedBill.cents !== bookedInvoice.cents) {
+              flags.push(docNo + ": intercompany mismatch (bill " + moneyText(bookedBill.cents) + "; invoice " + moneyText(bookedInvoice.cents) + ").");
+            }
+
+            if (bookedBill && (bookedBill.cents - revised === 1n || bookedBill.cents - revised === -1n)) {
+              output.rounding.push({ docNo, clinic, month: monthLabel(endDate), booked: bookedBill.cents, revised, change: revised - bookedBill.cents });
+            }
+            const billDiff = bookedBill ? revised - bookedBill.cents : 0n;
+            const invoiceDiff = bookedInvoice ? revised - bookedInvoice.cents : 0n;
+            const billNeedsChange = bookedBill && (billDiff > 1n || billDiff < -1n);
+            const invoiceNeedsChange = bookedBill && bookedInvoice && (invoiceDiff > 1n || invoiceDiff < -1n);
+            let disposition = "No change";
+            if (!bookedBill && bookedInvoice) disposition = "Invoice without bill";
+            else if (bookedBill && !bookedInvoice) disposition = "Bill without invoice";
+            else if (bookedBill && bookedInvoice && bookedBill.cents !== bookedInvoice.cents) disposition = "Intercompany mismatch";
+            else if (!bookedBill) disposition = "Import";
+            else if (bookedBill.cents - revised === 1n || bookedBill.cents - revised === -1n) disposition = "Rounding, not adjusted";
+            else if (billNeedsChange || invoiceNeedsChange) disposition = "Modify";
+            row.status = net <= 0n ? "Approval required · " + disposition : disposition;
+            if (billNeedsChange) {
+              output.billMods.push(createModifyRow(clinic, row, bookedBill.cents, billDiff, false));
+              output.billChangeTotal += billDiff;
+            }
+            if (invoiceNeedsChange) {
+              output[clinic === "Eldersburg" ? "serenityMods" : "nexusMods"].push(createModifyRow(clinic, row, bookedInvoice.cents, invoiceDiff, true));
+              output.invoiceChangeTotal += invoiceDiff;
+            }
+            if (billNeedsChange || invoiceNeedsChange) {
+              output.changes.push({ docNo, month: monthLabel(endDate), clinic, booked: bookedBill ? bookedBill.cents : bookedInvoice.cents, revised, change: billDiff });
+              output.changesTotal += billDiff;
+            }
+            if (monthIndex === currentMonth) {
+              const effectiveBill = bookedBill ? (billNeedsChange ? revised : bookedBill.cents) : (!bookedInvoice ? revised : 0n);
+              const effectiveInvoice = bookedInvoice ? (invoiceNeedsChange ? revised : bookedInvoice.cents) : (!bookedBill ? revised : 0n);
+              output.currentBillTotal += effectiveBill;
+              output.currentInvoiceTotal += effectiveInvoice;
+            }
+          }
+        }
+        for (const [num] of allInvoiceDocs) {
+          if (!bills.docs.has(num) && !data.some((row) => row.docNo === num)) flags.push(num + ": invoice exists without a matching bill.");
+        }
+        for (const regression of expectedRegression(year, currentMonth)) {
+          const row = data.find((item) => item.clinic === regression[0] && item.monthIndex === regression[1]);
+          const expectedNet = toCents(regression[2]);
+          const expectedReimbursement = toCents(regression[3]);
+          if (!row || row.net !== expectedNet || row.revised !== expectedReimbursement) {
+            errors.push("2026 regression check failed for " + regression[0] + " " + monthNames[regression[1]] + " (expected net " +
+              regression[2] + " and reimbursement " + regression[3] + ").");
+          }
+        }
+        return output;
+      }
+      function createDocumentRow(clinic, row, existing) {
+        const isEld = clinic === "Eldersburg";
+        const description = "340B reimbursement - 74% of net 340B Buy & Bill " + moneyText(row.net) + " - " + row.month;
+        return {
+          "Bill No": row.docNo,
+          "Vendor": isEld ? "Serenity Health Centre" : "Nexus Health Centre",
+          "Bill Date": dateString(row.date),
+          "Due Date": dateString(row.date),
+          "Memo": (existing ? "340B reimbursement + encounter fee - " : "340B reimbursement - ") + clinic + " - " + row.month,
+          "Expense Account": "40000 Cost of Goods Sold:40002 Reimbursement to Serenity / Nexus",
+          "Expense Description": description,
+          "Expense Line Amount": centsNumber(row.revised),
+          "Expense Class": clinic
+        };
+      }
+      function createInvoiceRow(clinic, row, existing) {
+        const description = "340B reimbursement - 74% of net 340B Buy & Bill " + moneyText(row.net) + " - " + row.month;
+        return {
+          "*InvoiceNo": row.docNo,
+          "*Customer": "Eldersburg Arthritis LLC",
+          "*InvoiceDate": dateString(row.date),
+          "*DueDate": dateString(row.date),
+          "Terms": "Due on receipt",
+          "Location": "",
+          "Memo": (existing ? "340B reimbursement + encounter fee - " : "340B reimbursement - ") + clinic + " - " + row.month,
+          "Item(Product/Service)": "340B Reimbursement",
+          "ItemDescription": description,
+          "ItemQuantity": 1,
+          "ItemRate": centsNumber(row.revised),
+          "*ItemAmount": centsNumber(row.revised),
+          "Service Date": dateString(row.date)
+        };
+      }
+      function createModifyRow(clinic, row, booked, change, isInvoice) {
+        const record = isInvoice ? createInvoiceRow(clinic, row, true) : createDocumentRow(clinic, row, true);
+        record["Booked amount"] = centsNumber(booked);
+        record.Change = centsNumber(change);
+        return record;
+      }
+      function reportFailure(errors, flags) {
+        $("result").style.display = "none";
+        $("approval").style.display = "none";
+        $("status").textContent = errors.length ? errors[0] : flags[0] || "Validation could not be completed.";
+        $("status").style.color = "var(--red)";
+        const box = $("validation-errors");
+        const list = box.querySelector("ul");
+        list.replaceChildren();
+        errors.concat(flags).forEach((message) => {
+          const item = document.createElement("li");
+          item.textContent = message;
+          list.appendChild(item);
+        });
+        box.style.display = errors.length || flags.length ? "block" : "none";
+        prepared = null;
+      }
+      async function validateAll() {
+        $("status").textContent = "Reading and validating reports…";
+        $("status").style.color = "var(--muted)";
+        $("validation-errors").style.display = "none";
+        $("result").style.display = "none";
+        $("approval").style.display = "none";
+        const errors = [];
+        const flags = [];
+        const assumptions = [];
+        if (!window.ExcelJS) {
+          reportFailure(["ExcelJS could not be loaded. Check the internet connection and reload this file."], flags);
+          return;
+        }
+        if (!files.r1.files[0] || !files.r2.files[0]) {
+          reportFailure(["R1 and R2 are required. Select both reports to continue."], flags);
+          return;
+        }
+        try {
+          const workbook1 = await loadWorkbook(files.r1.files[0]);
+          const revenue = parseRevenue(workbook1, errors, flags);
+          const workbook2 = await loadWorkbook(files.r2.files[0]);
+          const bills = parseBills(workbook2, revenue && revenue.base.period, errors, flags);
+          if (!revenue || !bills || !revenue.base.period.end) {
+            reportFailure(errors, flags);
+            return;
+          }
+          if (errors.length) {
+            reportFailure(errors, flags);
+            return;
+          }
+          const period = revenue.base.period;
+          let serenity = null;
+          let nexus = null;
+          if (files.r3.files[0]) {
+            const workbook3 = await loadWorkbook(files.r3.files[0]);
+            serenity = parseInvoices(workbook3, "R3", "SERENITY", "ELD", period, errors);
+          } else assumptions.push("R3 missing: Serenity invoices are assumed to equal the corresponding booked bills.");
+          if (files.r4.files[0]) {
+            const workbook4 = await loadWorkbook(files.r4.files[0]);
+            nexus = parseInvoices(workbook4, "R4", "NEXUS", "MA", period, errors);
+          } else assumptions.push("R4 missing: Nexus invoices are assumed to equal the corresponding booked bills.");
+          const end = period.end;
+          const invoiceSet = { serenity, nexus };
+          const output = makeMonthData(revenue, bills, invoiceSet, period, errors, flags, assumptions);
+          if (errors.length) {
+            reportFailure(errors, flags);
+            return;
+          }
+          prepared = { period, revenue, bills, invoices: invoiceSet, output };
+          $("status").textContent = "Validation passed. Review the preview, then download the workbook when ready.";
+          $("status").style.color = "var(--green)";
+          $("approval").style.display = output.nonpositive.length ? "block" : "none";
+          $("approve-nonpositive").checked = false;
+          renderPreview(prepared);
+        } catch (error) {
+          reportFailure(["Could not read the reports: " + (error && error.message ? error.message : String(error))], flags);
+        }
+      }
+      function addWorksheet(workbook, name, headers, rows, amountKey) {
+        const sheet = workbook.addWorksheet(name);
+        sheet.columns = headers.map((header) => ({ header, key: header, width: Math.max(13, Math.min(42, String(header).length + 4)) }));
+        rows.forEach((record) => sheet.addRow(headers.map((header) => record[header] === undefined ? "" : record[header])));
+        sheet.eachRow((row, rowNumber) => {
+          row.eachCell({ includeEmpty: true }, (cell) => { cell.font = { name: "Arial", size: 10 }; });
+          if (rowNumber === 1) {
+            row.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            row.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18324B" } };
+          }
+        });
+        sheet.views = [{ state: "frozen", ySplit: 1 }];
+        const amountColumns = ["Expense Line Amount", "*ItemAmount", "ItemRate", "Booked amount", "Change"];
+        amountColumns.forEach((key) => {
+          const column = headers.indexOf(key) + 1;
+          if (column > 0) for (let row = 2; row <= rows.length + 1; row++) sheet.getCell(row, column).numFmt = "#,##0.00;[Red]-#,##0.00";
+        });
+        const bookedColumn = headers.indexOf("Booked amount") + 1;
+        if (bookedColumn > 0) for (let row = 2; row <= rows.length + 1; row++) {
+          sheet.getCell(row, bookedColumn).font = { name: "Arial", size: 10, color: { argb: qboBlue } };
+        }
+        if (amountKey && headers.indexOf(amountKey) < 0) {
+          const column = headers.indexOf(amountKey) + 1;
+          if (column > 0) for (let row = 2; row <= rows.length + 1; row++) sheet.getCell(row, column).numFmt = "#,##0.00;[Red]-#,##0.00";
+        }
+        return sheet;
+      }
+      function setFormula(cell, formula, result, numFmt) {
+        cell.value = { formula, result };
+        if (numFmt) cell.numFmt = numFmt;
+      }
+      function buildChangesSheet(workbook, output, currentMonth) {
+        const previous = monthNames[(currentMonth.getMonth() + 11) % 12];
+        const name = "Jan-" + previous + " Changes";
+        const sheet = workbook.addWorksheet(name);
+        const headers = ["Doc No", "Month", "Clinic", "Booked", "Revised", "Change"];
+        sheet.addRow(headers);
+        output.changes.forEach((change) => {
+          const rowNumber = sheet.rowCount + 1;
+          sheet.addRow([change.docNo, change.month, change.clinic, centsNumber(change.booked), centsNumber(change.revised), null]);
+          setFormula(sheet.getCell(rowNumber, 6), "ROUND(E" + rowNumber + "-D" + rowNumber + ",2)", centsNumber(change.change), "#,##0.00;[Red]-#,##0.00");
+        });
+        const totalRow = sheet.rowCount + 1;
+        sheet.addRow(["Total", "", "", null, null, null]);
+        const totalFormula = output.changes.length ? "SUM(F2:F" + (totalRow - 1) + ")" : "0";
+        setFormula(sheet.getCell(totalRow, 6), totalFormula, centsNumber(output.changesTotal), "#,##0.00;[Red]-#,##0.00");
+        let next = totalRow + 2;
+        sheet.getCell(next, 1).value = "Rounding, not adjusted";
+        sheet.getCell(next, 1).font = { name: "Arial", size: 10, bold: true };
+        next++;
+        if (output.rounding.length) {
+          sheet.addRow(["Doc No", "Month", "Clinic", "Booked", "Revised", "Change"]);
+          for (const item of output.rounding) sheet.addRow([item.docNo, item.month, item.clinic, centsNumber(item.booked), centsNumber(item.revised), centsNumber(item.change)]);
+        } else sheet.getCell(next, 1).value = "None";
+        sheet.columns = headers.map((header) => ({ width: Math.max(14, header.length + 4) }));
+        sheet.getColumn(1).width = 23;
+        sheet.getColumn(2).width = 18;
+        sheet.getColumn(3).width = 18;
+        sheet.getColumn(4).numFmt = "#,##0.00;[Red]-#,##0.00";
+        sheet.getColumn(5).numFmt = "#,##0.00;[Red]-#,##0.00";
+        sheet.getColumn(6).numFmt = "#,##0.00;[Red]-#,##0.00";
+        sheet.eachRow((row, rowNumber) => {
+          row.eachCell({ includeEmpty: true }, (cell) => { cell.font = { name: "Arial", size: 10 }; });
+          if (rowNumber > 1 && typeof row.getCell(4).value === "number") {
+            row.getCell(4).font = { name: "Arial", size: 10, color: { argb: qboBlue } };
+          }
+          if (rowNumber === 1 || row.getCell(1).value === "Rounding, not adjusted") {
+            row.eachCell({ includeEmpty: true }, (cell) => {
+              cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18324B" } };
+            });
+          }
+        });
+        sheet.views = [{ state: "frozen", ySplit: 1 }];
+      }
+      function makeControl(workbook, output, sheetNames, currentMonth, controls) {
+        const sheet = workbook.getWorksheet("Control") || workbook.addWorksheet("Control");
+        sheet.getCell("A1").value = "340B Reimbursement Control";
+        sheet.getCell("A1").font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        sheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18324B" } };
+        sheet.getCell("A2").value = "Reimbursement rate";
+        sheet.getCell("B2").value = 0.74;
+        sheet.getCell("B2").numFmt = "0%";
+        sheet.getCell("A4").value = "Check";
+        sheet.getCell("B4").value = "Result";
+        sheet.getCell("C4").value = "Detail";
+        sheet.getCell("A5").value = "Current-month bills = Serenity + Nexus invoices";
+        setFormula(sheet.getCell("B5"), 'IF(ROUND(F5,2)=ROUND(F6,2),"OK","CHECK")', controls.currentBillTotal === controls.currentInvoiceTotal ? "OK" : "CHECK");
+        sheet.getCell("C5").value = monthLabel(currentMonth);
+        sheet.getCell("A6").value = "Bill changes = invoice changes = Changes sheet";
+        setFormula(sheet.getCell("B6"), 'IF(AND(ROUND(F7,2)=ROUND(F8,2),ROUND(F7,2)=ROUND(F9,2)),"OK","CHECK")',
+          controls.billChangeTotal === controls.invoiceChangeTotal && controls.billChangeTotal === controls.changesTotal ? "OK" : "CHECK");
+        sheet.getCell("C6").value = "Net change, excluding rounding items";
+        sheet.getCell("E4").value = "Current-month total";
+        sheet.getCell("E5").value = "Bills";
+        sheet.getCell("F5").value = centsNumber(controls.currentBillTotal);
+        sheet.getCell("E6").value = "Invoices";
+        sheet.getCell("F6").value = centsNumber(controls.currentInvoiceTotal);
+        sheet.getCell("E7").value = "Bill changes";
+        sheet.getCell("F7").value = centsNumber(controls.billChangeTotal);
+        sheet.getCell("E8").value = "Invoice changes";
+        sheet.getCell("F8").value = centsNumber(controls.invoiceChangeTotal);
+        sheet.getCell("E9").value = "Changes sheet";
+        sheet.getCell("F9").value = centsNumber(controls.changesTotal);
+        for (let row = 5; row <= 9; row++) sheet.getCell("F" + row).numFmt = "#,##0.00;[Red]-#,##0.00";
+        const headerRow = 11;
+        sheet.getRow(headerRow).values = ["Sheet", "Count", "Amount"];
+        let rowNumber = headerRow + 1;
+        for (const item of sheetNames) {
+          sheet.getCell(rowNumber, 1).value = item.name;
+          const end = Math.max(2, item.count + 1);
+          const countFormula = item.name === "Jan-" + monthNames[(currentMonth.getMonth() + 11) % 12] + " Changes"
+            ? "COUNTIF('" + item.name.replace(/'/g, "''") + "'!A2:A" + end + ',"<>Total")'
+            : "COUNTA('" + item.name.replace(/'/g, "''") + "'!A2:A" + end + ")";
+          setFormula(sheet.getCell(rowNumber, 2), countFormula, item.count, "0");
+          setFormula(sheet.getCell(rowNumber, 3), "SUM('" + item.name.replace(/'/g, "''") + "'!" + item.amountCol + "2:" + item.amountCol + end + ")", centsNumber(item.total), "#,##0.00;[Red]-#,##0.00");
+          rowNumber++;
+        }
+        sheet.getCell(rowNumber + 1, 1).value = "Validation flags";
+        sheet.getCell(rowNumber + 1, 1).font = { name: "Arial", size: 10, bold: true };
+        const validationLines = output.flags.concat(output.assumptions, output.confirmations || []);
+        if (!validationLines.length) sheet.getCell(rowNumber + 2, 1).value = "None";
+        validationLines.forEach((line, index) => { sheet.getCell(rowNumber + 2 + index, 1).value = line; });
+        sheet.columns = [{ width: 52 }, { width: 16 }, { width: 17 }, { width: 3 }, { width: 30 }, { width: 18 }];
+        sheet.eachRow((row, num) => {
+          row.eachCell({ includeEmpty: true }, (cell) => { cell.font = { ...(cell.font || {}), name: "Arial", size: 10 }; });
+          if (num === 4 || num === headerRow) row.eachCell({ includeEmpty: true }, (cell) => {
+            cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18324B" } };
+          });
+        });
+        sheet.views = [{ state: "frozen", ySplit: headerRow }];
+      }
+      function buildWorkbook(preparedData) {
+        const { period, output } = preparedData;
+        const currentDate = period.end;
+        const month = monthNames[currentDate.getMonth()];
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = "340B Reimbursement SOP";
+        workbook.calcProperties.fullCalcOnLoad = true;
+        workbook.addWorksheet("Control");
+        const billHeaders = ["Bill No", "Vendor", "Bill Date", "Due Date", "Memo", "Expense Account", "Expense Description", "Expense Line Amount", "Expense Class"];
+        const invoiceHeaders = ["*InvoiceNo", "*Customer", "*InvoiceDate", "*DueDate", "Terms", "Location", "Memo", "Item(Product/Service)", "ItemDescription", "ItemQuantity", "ItemRate", "*ItemAmount", "Service Date"];
+        const billImportName = "ELD Bills " + month;
+        const serenityName = "Serenity Inv " + month;
+        const nexusName = "Nexus Inv " + month;
+        const sheetNames = [];
+        addWorksheet(workbook, billImportName, billHeaders, output.imports.bills, "Expense Line Amount");
+        addWorksheet(workbook, serenityName, invoiceHeaders, output.imports.serenity, "*ItemAmount");
+        addWorksheet(workbook, nexusName, invoiceHeaders, output.imports.nexus, "*ItemAmount");
+        const changesName = "Jan-" + monthNames[(currentDate.getMonth() + 11) % 12] + " Changes";
+        buildChangesSheet(workbook, output, currentDate);
+        const billModName = "ELD Bills Modify";
+        const serModName = "Serenity Inv Modify";
+        const nexusModName = "Nexus Inv Modify";
+        const billModHeaders = billHeaders.concat(["Booked amount", "Change"]);
+        const invoiceModHeaders = invoiceHeaders.concat(["Booked amount", "Change"]);
+        addWorksheet(workbook, billModName, billModHeaders, output.billMods, "Expense Line Amount");
+        addWorksheet(workbook, serModName, invoiceModHeaders, output.serenityMods, "*ItemAmount");
+        addWorksheet(workbook, nexusModName, invoiceModHeaders, output.nexusMods, "*ItemAmount");
+        const monthly = workbook.addWorksheet("Monthly Data");
+        const monthlyHeaders = ["Clinic", "Month", "70001", "70002", "70003", "Net 340B", "Reimbursement", "Booked", "Change"];
+        monthly.addRow(monthlyHeaders);
+        output.monthly.forEach((record) => {
+          const rowNumber = monthly.rowCount + 1;
+          monthly.addRow([record.clinic, record.month, centsNumber(record.parts[0]), centsNumber(record.parts[1]), centsNumber(record.parts[2]), null, null,
+            record.booked === null ? "" : centsNumber(record.booked), null]);
+          setFormula(monthly.getCell(rowNumber, 6), "SUM(C" + rowNumber + ":E" + rowNumber + ")", centsNumber(record.net), "#,##0.00;[Red]-#,##0.00");
+          setFormula(monthly.getCell(rowNumber, 7), "ROUND(F" + rowNumber + "*Control!$B$2,2)", centsNumber(record.revised), "#,##0.00;[Red]-#,##0.00");
+          if (record.booked !== null) setFormula(monthly.getCell(rowNumber, 9), "ROUND(G" + rowNumber + "-H" + rowNumber + ",2)", centsNumber(record.change), "#,##0.00;[Red]-#,##0.00");
+          [3, 4, 5, 8].forEach((column) => { monthly.getCell(rowNumber, column).font = { name: "Arial", size: 10, color: { argb: qboBlue } }; });
+        });
+        monthly.columns = monthlyHeaders.map((header) => ({ header, width: Math.max(13, header.length + 4) }));
+        monthly.eachRow((row, rowNumber) => {
+          row.eachCell({ includeEmpty: true }, (cell) => { cell.font = { ...(cell.font || {}), name: "Arial", size: 10 }; });
+          if (rowNumber === 1) row.eachCell({ includeEmpty: true }, (cell) => {
+            cell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF18324B" } };
+          });
+        });
+        monthly.views = [{ state: "frozen", ySplit: 1 }];
+        for (let col = 3; col <= 9; col++) monthly.getColumn(col).numFmt = "#,##0.00;[Red]-#,##0.00";
+
+        const amountCols = {
+          [billImportName]: ["H", output.imports.bills, (row) => toCents(row["Expense Line Amount"])],
+          [serenityName]: ["L", output.imports.serenity, (row) => toCents(row["*ItemAmount"])],
+          [nexusName]: ["L", output.imports.nexus, (row) => toCents(row["*ItemAmount"])],
+          [billModName]: ["H", output.billMods, (row) => toCents(row["Expense Line Amount"])],
+          [serModName]: ["L", output.serenityMods, (row) => toCents(row["*ItemAmount"])],
+          [nexusModName]: ["L", output.nexusMods, (row) => toCents(row["*ItemAmount"])],
+          ["Monthly Data"]: ["G", output.monthly, (row) => row.revised],
+          [changesName]: ["F", output.changes, (row) => row.change]
+        };
+        for (const [name, [column, rows, totalFn]] of Object.entries(amountCols)) {
+          sheetNames.push({ name, count: rows.length, amountCol: column, total: rows.reduce((sum, row) => sum + totalFn(row), 0n) });
+        }
+        const controls = {
+          currentBillTotal: output.currentBillTotal,
+          currentInvoiceTotal: output.currentInvoiceTotal,
+          billChangeTotal: output.billChangeTotal,
+          invoiceChangeTotal: output.invoiceChangeTotal,
+          changesTotal: output.changesTotal
+        };
+        makeControl(workbook, output, sheetNames, currentDate, controls);
+        return { workbook, billImportName, serenityName, nexusName, changesName, controls };
+      }
+      function clearDownloads() {
+        downloadUrls.forEach((url) => URL.revokeObjectURL(url));
+        downloadUrls = [];
+        $("download-imports").replaceChildren();
+      }
+      async function downloadWorkbook(workbook, filename) {
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        downloadUrls.push(url);
+        const link = $("download-main");
+        if (link.dataset.url) URL.revokeObjectURL(link.dataset.url);
+        link.dataset.url = url;
+        link.href = url;
+        link.download = filename;
+        const downloadLink = document.createElement("a");
+        downloadLink.href = url;
+        downloadLink.download = filename;
+        downloadLink.style.display = "none";
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+      }
+      async function downloadImport(name, headers, rows, fileName) {
+        const workbook = new ExcelJS.Workbook();
+        addWorksheet(workbook, name.substring(0, 31), headers, rows);
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        downloadUrls.push(url);
+        const link = document.createElement("a");
+        link.className = "download-link secondary";
+        link.href = url;
+        link.download = fileName;
+        link.textContent = fileName;
+        $("download-imports").appendChild(link);
+      }
+      function addListItem(list, text, emptyText) {
+        const item = document.createElement("li");
+        item.textContent = text || emptyText;
+        if (!text) item.className = "empty";
+        list.appendChild(item);
+      }
+      function currencyText(cents) { return "$" + moneyText(cents); }
+      function renderTable(containerId, headers, rows, emptyMessage, footer) {
+        const container = $(containerId);
+        container.replaceChildren();
+        if (!rows.length) {
+          const empty = document.createElement("div");
+          empty.className = "table-empty";
+          empty.textContent = emptyMessage || "No rows.";
+          container.appendChild(empty);
+          return;
+        }
+        const table = document.createElement("table");
+        table.className = "data-table";
+        const numericHeader = /7000[123]|net 340b|reimbursement|booked|revised|change|amount|difference/i;
+        const head = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        headers.forEach((header) => {
+          const cell = document.createElement("th");
+          cell.textContent = header;
+          if (numericHeader.test(header)) cell.className = "numeric";
+          headRow.appendChild(cell);
+        });
+        head.appendChild(headRow);
+        table.appendChild(head);
+        const body = document.createElement("tbody");
+        rows.forEach((values) => {
+          const row = document.createElement("tr");
+          values.forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = value === null || value === undefined ? "—" : String(value);
+            if (numericHeader.test(headers[index])) cell.className = "numeric";
+            row.appendChild(cell);
+          });
+          body.appendChild(row);
+        });
+        table.appendChild(body);
+        if (footer) {
+          const foot = document.createElement("tfoot");
+          const row = document.createElement("tr");
+          footer.forEach((value, index) => {
+            const cell = document.createElement("td");
+            cell.textContent = value === null || value === undefined ? "" : String(value);
+            if (numericHeader.test(headers[index])) cell.className = "numeric";
+            row.appendChild(cell);
+          });
+          foot.appendChild(row);
+          table.appendChild(foot);
+        }
+        container.appendChild(table);
+      }
+      function renderMetrics(output) {
+        const totalNet = output.monthly.reduce((sum, row) => sum + row.net, 0n);
+        const totalReimbursement = output.monthly.reduce((sum, row) => sum + row.revised, 0n);
+        const totalBooked = output.monthly.reduce((sum, row) => sum + (row.booked === null ? 0n : row.booked), 0n);
+        const changes = new Set(output.changes.map((item) => item.docNo));
+        const metrics = [
+          ["Total Net 340B", currencyText(totalNet)],
+          ["Calculated reimbursement @ 74%", currencyText(totalReimbursement)],
+          ["Total booked bills", currencyText(totalBooked)],
+          ["Calculated less booked", currencyText(totalReimbursement - totalBooked)],
+          ["Clinics", "2"],
+          ["Documents to modify", String(changes.size)],
+          ["New documents", String(output.imports.bills.length)],
+          ["Validation flags", String(output.flags.length)]
+        ];
+        const container = $("dashboard-metrics");
+        container.replaceChildren();
+        metrics.forEach(([label, value]) => {
+          const card = document.createElement("div");
+          card.className = "metric-card";
+          const labelNode = document.createElement("div");
+          labelNode.className = "metric-label";
+          labelNode.textContent = label;
+          const valueNode = document.createElement("div");
+          valueNode.className = "metric-value";
+          valueNode.textContent = value;
+          card.append(labelNode, valueNode);
+          container.appendChild(card);
+        });
+      }
+      function renderPreview(data) {
+        const { period, output } = data;
+        $("result").style.display = "block";
+        $("run-period").textContent = "Period: " + dateString(period.start) + " – " + dateString(period.end);
+        $("summary-banner").className = "banner warn";
+        $("summary-banner").textContent = "Reports passed mandatory checks. Review the flags and assumptions; the workbook will mark reconciliation checks as CHECK when amounts do not tie.";
+        renderMetrics(output);
+
+        const monthlyRows = output.monthly.map((row) => [
+          row.clinic, row.month, currencyText(row.parts[0]), currencyText(row.parts[1]), currencyText(row.parts[2]),
+          currencyText(row.net), currencyText(row.revised), row.booked === null ? "—" : currencyText(row.booked),
+          row.change === null ? "—" : currencyText(row.change), row.status
+        ]);
+        renderTable("monthly-table",
+          ["Clinic", "Month", "70001", "70002", "70003", "Net 340B", "Reimbursement @ 74%", "Booked bill", "Change", "Status"],
+          monthlyRows, "No monthly calculations.");
+
+        const importRows = output.imports.bills.map((bill) => {
+          const record = output.monthly.find((row) => row.docNo === bill["Bill No"]);
+          const invoiceRows = record.clinic === "Eldersburg" ? output.imports.serenity : output.imports.nexus;
+          const invoice = invoiceRows.find((row) => row["*InvoiceNo"] === record.docNo);
+          return [
+            record.month, record.docNo, record.clinic, bill.Vendor, currencyText(record.net),
+            currencyText(toCents(bill["Expense Line Amount"])),
+            invoice ? currencyText(toCents(invoice["*ItemAmount"])) : "—"
+          ];
+        });
+        const importTotals = output.imports.bills.reduce((totals, bill) => {
+          const record = output.monthly.find((row) => row.docNo === bill["Bill No"]);
+          const invoices = record.clinic === "Eldersburg" ? output.imports.serenity : output.imports.nexus;
+          const invoice = invoices.find((row) => row["*InvoiceNo"] === record.docNo);
+          totals.net += record.net;
+          totals.bills += toCents(bill["Expense Line Amount"]);
+          if (invoice) totals.invoices += toCents(invoice["*ItemAmount"]);
+          return totals;
+        }, { net: 0n, bills: 0n, invoices: 0n });
+        renderTable("imports-table",
+          ["Month", "Document No", "Clinic", "Vendor", "Net 340B", "Bill amount", "Invoice amount"],
+          importRows, "No unbooked months to import.",
+          output.imports.bills.length ? ["Total", "", "", "", currencyText(importTotals.net), currencyText(importTotals.bills), currencyText(importTotals.invoices)] : null);
+
+        const currentCheck = output.currentBillTotal === output.currentInvoiceTotal;
+        const changesCheck = output.billChangeTotal === output.invoiceChangeTotal && output.billChangeTotal === output.changesTotal;
+        renderTable("control-table", ["Check", "Result", "Bill total", "Invoice total", "Changes sheet"],
+          [
+            ["Current-month bills = Serenity + Nexus invoices", currentCheck ? "OK" : "CHECK", currencyText(output.currentBillTotal), currencyText(output.currentInvoiceTotal), "—"],
+            ["Bill changes = invoice changes = Changes sheet", changesCheck ? "OK" : "CHECK", currencyText(output.billChangeTotal), currencyText(output.invoiceChangeTotal), currencyText(output.changesTotal)]
+          ]);
+        const amountTotal = (rows, key) => rows.reduce((sum, item) => sum + toCents(item[key]), 0n);
+        const sheetSummaries = [
+          ["ELD Bills " + monthNames[period.end.getMonth()], output.imports.bills.length, amountTotal(output.imports.bills, "Expense Line Amount")],
+          ["Serenity Inv " + monthNames[period.end.getMonth()], output.imports.serenity.length, amountTotal(output.imports.serenity, "*ItemAmount")],
+          ["Nexus Inv " + monthNames[period.end.getMonth()], output.imports.nexus.length, amountTotal(output.imports.nexus, "*ItemAmount")],
+          ["Jan-" + monthNames[(period.end.getMonth() + 11) % 12] + " Changes", output.changes.length, output.changesTotal],
+          ["ELD Bills Modify", output.billMods.length, amountTotal(output.billMods, "Expense Line Amount")],
+          ["Serenity Inv Modify", output.serenityMods.length, amountTotal(output.serenityMods, "*ItemAmount")],
+          ["Nexus Inv Modify", output.nexusMods.length, amountTotal(output.nexusMods, "*ItemAmount")],
+          ["Monthly Data", output.monthly.length, output.monthly.reduce((sum, row) => sum + row.revised, 0n)]
+        ];
+        renderTable("sheet-summary-table", ["Workbook sheet", "Rows", "Amount"],
+          sheetSummaries.map(([name, count, amount]) => [name, String(count), currencyText(amount)]));
+
+        const changeRows = output.changes.map((item) => [
+          item.docNo, item.month, item.clinic, currencyText(item.booked), currencyText(item.revised), currencyText(item.change)
+        ]);
+        renderTable("changes-table", ["Doc No", "Month", "Clinic", "Booked", "Revised", "Change"],
+          changeRows, "No document changes are required.",
+          output.changes.length ? ["Total", "", "", "", "", currencyText(output.changesTotal)] : null);
+
+        const modificationRows = [];
+        output.billMods.forEach((item) => modificationRows.push([
+          "Eldersburg bill", item["Bill No"], item["Expense Class"], currencyText(toCents(item["Booked amount"])),
+          currencyText(toCents(item["Expense Line Amount"])), currencyText(toCents(item.Change))
+        ]));
+        output.serenityMods.forEach((item) => modificationRows.push([
+          "Serenity invoice", item["*InvoiceNo"], "Eldersburg", currencyText(toCents(item["Booked amount"])),
+          currencyText(toCents(item["*ItemAmount"])), currencyText(toCents(item.Change))
+        ]));
+        output.nexusMods.forEach((item) => modificationRows.push([
+          "Nexus invoice", item["*InvoiceNo"], "Mid Atlantic", currencyText(toCents(item["Booked amount"])),
+          currencyText(toCents(item["*ItemAmount"])), currencyText(toCents(item.Change))
+        ]));
+        renderTable("modifications-table", ["Document type", "Doc No", "Clinic", "Booked", "Revised", "Change"],
+          modificationRows, "No documents to edit.");
+
+        renderTable("rounding-table", ["Doc No", "Month", "Clinic", "Booked", "Revised", "Change"],
+          output.rounding.map((item) => [
+            item.docNo, item.month, item.clinic, currencyText(item.booked), currencyText(item.revised), currencyText(item.change)
+          ]), "No one-cent rounding items.");
+
+        const flagRows = output.flags.map((line) => ["Flag", line]).concat(output.assumptions.map((line) => ["Assumption", line]));
+        if (output.nonpositive.length) output.nonpositive.forEach((item) => {
+          flagRows.push([output.confirmations ? "Approved" : "Approval required", item]);
+        });
+        renderTable("flags-table", ["Type", "Detail"], flagRows, "No flags or assumptions.");
+
+        const imports = $("imports-summary");
+        const modifies = $("modifies-summary");
+        const rounding = $("rounding-summary");
+        const flags = $("flags-summary");
+        [imports, modifies, rounding, flags].forEach((list) => list.replaceChildren());
+        const currentMonthIndex = period.end.getMonth();
+        const currentImports = output.imports.bills.filter((bill) => {
+          const record = output.monthly.find((row) => row.docNo === bill["Bill No"]);
+          return record && record.monthIndex === currentMonthIndex;
+        });
+        const currentRows = currentImports.map((bill) => output.monthly.find((row) => row.docNo === bill["Bill No"])).filter(Boolean);
+        const currentTotal = currentRows.reduce((sum, row) => sum + row.revised, 0n);
+        for (const row of currentRows) {
+          addListItem(imports, row.docNo + " · " + row.clinic + " · Net 340B " + moneyText(row.net) + " · " + moneyText(row.revised));
+        }
+        if (importRows.length) addListItem(imports, "Total · " + moneyText(currentTotal));
+        else addListItem(imports, "", "No current-month documents to import.");
+        const modifyCount = new Set(output.changes.map((item) => item.docNo)).size;
+        const netChange = output.billMods.reduce((sum, row) => sum + toCents(row.Change), 0n);
+        addListItem(modifies, modifyCount + " document(s) to modify; bill net change " + moneyText(netChange) + ".");
+        const largest = output.billMods.slice().sort((a, b) => Math.abs(Number(toCents(b.Change))) - Math.abs(Number(toCents(a.Change)))).slice(0, 5);
+        if (largest.length) largest.forEach((item) => addListItem(modifies, item["Bill No"] + " · " + item.Change.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })));
+        else addListItem(modifies, "", "No bill modifications.");
+        if (output.rounding.length) output.rounding.forEach((item) => addListItem(rounding, item.docNo + " · " + item.month + " · " + moneyText(item.change) + " (not adjusted)."));
+        else addListItem(rounding, "", "None.");
+        const allFlags = output.flags.concat(output.assumptions);
+        if (output.nonpositive.length) output.nonpositive.forEach((item) => addListItem(flags,
+          (output.confirmations ? "Approved before document creation: " : "Approval required before document creation: ") + item + "."));
+        allFlags.filter((line) => !line.startsWith("Non-positive net")).forEach((line) => addListItem(flags, line));
+        if (!allFlags.length) addListItem(flags, "", "No other flags or assumptions.");
+      }
+      async function buildOutput() {
+        if (!prepared) return;
+        if (prepared.output.nonpositive.length && !$("approve-nonpositive").checked) {
+          $("status").textContent = "Review and explicitly approve the non-positive net months before creating their documents.";
+          $("status").style.color = "var(--amber)";
+          return;
+        }
+        try {
+          $("status").textContent = "Building workbook…";
+          prepared.output.confirmations = prepared.output.nonpositive.map((item) => "Approved after user confirmation: " + item + ".");
+          const built = buildWorkbook(prepared);
+          resultWorkbook = built.workbook;
+          resultData = prepared;
+          const date = prepared.period.end;
+          const fileName = "Eldersburg_340B_Reimbursement_" + monthNames[date.getMonth()] + date.getFullYear() + "_Import_and_Modify.xlsx";
+          clearDownloads();
+          await downloadWorkbook(built.workbook, fileName);
+          await downloadImport(built.billImportName,
+            ["Bill No", "Vendor", "Bill Date", "Due Date", "Memo", "Expense Account", "Expense Description", "Expense Line Amount", "Expense Class"],
+            prepared.output.imports.bills, "ELD_Bills_" + monthNames[date.getMonth()] + date.getFullYear() + ".xlsx");
+          const invoiceHeaders = ["*InvoiceNo", "*Customer", "*InvoiceDate", "*DueDate", "Terms", "Location", "Memo", "Item(Product/Service)", "ItemDescription", "ItemQuantity", "ItemRate", "*ItemAmount", "Service Date"];
+          await downloadImport(built.serenityName, invoiceHeaders, prepared.output.imports.serenity, "Serenity_Inv_" + monthNames[date.getMonth()] + date.getFullYear() + ".xlsx");
+          await downloadImport(built.nexusName, invoiceHeaders, prepared.output.imports.nexus, "Nexus_Inv_" + monthNames[date.getMonth()] + date.getFullYear() + ".xlsx");
+          const checksOk = built.controls.currentBillTotal === built.controls.currentInvoiceTotal &&
+            built.controls.billChangeTotal === built.controls.invoiceChangeTotal &&
+            built.controls.billChangeTotal === built.controls.changesTotal;
+          const hasFlags = prepared.output.flags.length > 0;
+          const banner = $("summary-banner");
+          const bannerClass = "banner " + (checksOk && !hasFlags ? "" : "warn");
+          const bannerText = "Workbook created. Control checks: " + (built.controls.currentBillTotal === built.controls.currentInvoiceTotal ? "current-month OK" : "current-month CHECK") +
+            "; " + (built.controls.billChangeTotal === built.controls.invoiceChangeTotal && built.controls.billChangeTotal === built.controls.changesTotal ? "changes OK" : "changes CHECK") +
+            (hasFlags ? ". Resolve the listed flags before using the output." : ". No unresolved flags.");
+          $("status").textContent = "Workbook and standalone import files are ready.";
+          $("status").style.color = "var(--green)";
+          renderPreview(prepared);
+          $("summary-banner").className = bannerClass;
+          $("summary-banner").textContent = bannerText;
+        } catch (error) {
+          $("status").textContent = "Workbook could not be created: " + (error && error.message ? error.message : String(error));
+          $("status").style.color = "var(--red)";
+        }
+      }
+
+      $("validate").addEventListener("click", validateAll);
+      $("download-main").addEventListener("click", function (event) {
+        event.preventDefault();
+        buildOutput();
+      });
+      Object.keys(files).forEach((key) => files[key].addEventListener("change", () => {
+        prepared = null;
+        $("result").style.display = "none";
+        $("status").textContent = "";
+      }));
+    }());
+  </script>
+</body>
+</html>
